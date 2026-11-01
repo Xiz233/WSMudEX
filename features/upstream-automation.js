@@ -3558,6 +3558,23 @@
             return "关";
         },
 
+        setAutoAttackPreference: function (enabled) {
+            var id = G.id != null ? G.id : roleid;
+            if (id == null || id === "") return;
+            auto_pfmswitch = enabled ? "开" : "关";
+            GM_setValue(id + "_auto_pfmswitch", auto_pfmswitch);
+            $('#autopfmswitch').val(auto_pfmswitch);
+        },
+        restoreAutoAttackPreference: function (id, resetSession) {
+            if (id == null || id === "") return;
+            // Read this role's preference, never the previous role's in-memory value.
+            auto_pfmswitch = GM_getValue(id + "_auto_pfmswitch", "开") === "开" ? "开" : "关";
+            // Stop the old session's timer; the next combat event starts a new one.
+            if (resetSession || auto_pfmswitch !== "开") WG.auto_preform("stop");
+            G.auto_preform = auto_pfmswitch === "开";
+            $('#autopfmswitch').val(auto_pfmswitch);
+            if (WG.syncAutoAttackUiState) WG.syncAutoAttackUiState();
+        },
         auto_preform_switch: function () {
 
             if (G.auto_preform) {
@@ -5572,11 +5589,12 @@
             });
             $('#autopfmswitch').click(function () {
                 auto_pfmswitch = WG.switchReversal($(this));
-                GM_setValue(roleid + "_auto_pfmswitch", auto_pfmswitch);
+                WG.setAutoAttackPreference(auto_pfmswitch == "开");
                 if (auto_pfmswitch == "开") {
                     G.auto_preform = true;
                 } else {
                     G.auto_preform = false;
+                    WG.auto_preform("stop");
                 }
             });
             $('#autopfmmode').click(function () {
@@ -8035,6 +8053,7 @@
                         WG.stopPotentialWorkAutoCheck && WG.stopPotentialWorkAutoCheck();
                         G.potentialWorkObservedState = void 0;
                         G.id = data.id;
+                        WG.restoreAutoAttackPreference(data.id, true);
                         G.connected = true;
                         WG.online = true;
                         WG.startAutoGreetCheck && WG.startAutoGreetCheck();
@@ -8880,7 +8899,7 @@
             sm_price = GM_getValue(roleid + "_sm_price", sm_price);
             sm_getstore = GM_getValue(roleid + "_sm_getstore", sm_getstore);
             unauto_pfm = GM_getValue(roleid + "_unauto_pfm", unauto_pfm);
-            auto_pfmswitch = GM_getValue(roleid + "_auto_pfmswitch", auto_pfmswitch);
+            auto_pfmswitch = GM_getValue(roleid + "_auto_pfmswitch", "开");
             auto_pfm_mode = GM_getValue(roleid + "_auto_pfm_mode", auto_pfm_mode);
             auto_rewardgoto = GM_getValue(roleid + "_auto_rewardgoto", auto_rewardgoto);
             busy_info = GM_getValue(roleid + "_busy_info", busy_info);
@@ -8919,9 +8938,7 @@
                 fenjie_list = fenjie_list.concat(zdy_item_fenjie.split(","))
             }
             ztjk_item = GM_getValue(roleid + "_ztjk", ztjk_item);
-            if (auto_pfmswitch == "开") {
-                G.auto_preform = true
-            }
+            WG.restoreAutoAttackPreference(roleid);
             if (auto_pfm_mode == "开") {
                 G.auto_pfm_mode = true
             }
@@ -9585,3 +9602,4 @@
         });
     });
 })();
+

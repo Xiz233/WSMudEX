@@ -1257,6 +1257,7 @@
         process.channel.scroll2end && process.channel.scroll2end();
       },
       auto_preform_switch: function () {
+        WG.setAutoAttackPreference(!G.auto_preform);
         G.auto_preform
           ? ((G.auto_preform = !1),
             WG.reportAutoAttackState(false),
@@ -2096,3 +2097,4 @@
     };
   });
 })(window);
+
