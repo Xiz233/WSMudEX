@@ -554,23 +554,29 @@
         }, true);
         window.addEventListener("resize", close);
       },
+      syncNativeChatPanel: function () {
+        var enabled = WG.isPluginFeatureEnabled("chatDrawer"),
+          panel = $(".chat-panel");
+        panel.toggleClass("WG_legacy_chat_panel", enabled);
+        if (enabled) panel.addClass("hide").attr("aria-hidden", "true");
+        else panel.removeAttr("aria-hidden");
+      },
       initSideChatPanel: function () {
         WG.initChatReplyMenu();
-        $(".chat-panel")
-          .addClass("WG_legacy_chat_panel")
-          .attr("aria-hidden", "true");
+        WG.syncNativeChatPanel();
         if (!WG.sideChatEntryCaptureHandler) {
           WG.sideChatEntryCaptureHandler = function (event) {
             var target = event.target.closest &&
               event.target.closest(
                 "[command='showchat'], [cmd='#menu showchat']",
               );
-            if (!target) return;
-            event.preventDefault();
-            event.stopImmediatePropagation();
+            if (!target || !WG.isPluginFeatureEnabled("chatDrawer")) return;
             if (!$('.WG_side_chat_view').length)
               WG.initSideChatPanel();
-            WG.toggleSideChatPanel();
+            // Only consume the native entry after the side panel handled it.
+            if (!WG.toggleSideChatPanel()) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
           };
           document.addEventListener(
             "click",
@@ -1151,3 +1157,4 @@
     });
   });
 })(window);
+

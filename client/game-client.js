@@ -940,13 +940,15 @@ function ShowChat() {
     typeof window.WG.initSideChatPanel == "function"
   )
     window.WG.initSideChatPanel();
-  if (window.WGToggleSideChatPanel) {
-    window.WGToggleSideChatPanel();
+  if (window.WGToggleSideChatPanel && window.WGToggleSideChatPanel() !== false) {
     isShowChat = Boolean(
       window.WGIsSideChatPanelOpen && window.WGIsSideChatPanelOpen(),
     );
     return false;
   }
+  var panel = $(".chat-panel").toggleClass("hide");
+  isShowChat = !panel.hasClass("hide");
+  if (isShowChat) panel.find("input").val("").focus();
   return false;
 }
 var ToolAction = unsafeWindow.WSMudClient.createModule("tool-action", {
@@ -5070,3 +5072,4 @@ const ClientNetworkApi = unsafeWindow.WSMudClient.createModule("network-api", {
 });
 var WSClient = ClientNetworkApi.WSClient;
 var API = ClientNetworkApi.API;
+

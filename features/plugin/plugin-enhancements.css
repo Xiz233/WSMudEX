@@ -355,7 +355,7 @@ html.WG_feature_equipmentPicker_off .WG_equipment_item {
     overflow-y: auto;
     box-sizing: border-box;
 }
-.chat-panel.WG_legacy_chat_panel {
+html:not(.WG_feature_chatDrawer_off) .chat-panel.WG_legacy_chat_panel {
     display: none !important;
     pointer-events: none !important;
     visibility: hidden !important;
@@ -2670,3 +2670,4 @@ html.WG_feature_uiMotion_off :is(.tool-item,.footer-item,.jh-family-tab,.jh-plan
 @media (prefers-reduced-motion:reduce) {
   :is(.tool-item,.footer-item,.jh-family-tab,.jh-plane-tab,.fb-item,.fam-item,.action-name[cmd],.item-commands>span[cmd],.dialog:not(.hide):not([hidden]),.dialog-confirm:not(.hide):not([hidden]),.jh-family-section.selected,.jh-plane-panel.selected,.bottom-bar>.right-bar.WG_horizontal_menu_open,.bottom-bar:has(>.br-tool:not(.hide-tool))>.right-bar) { animation:none !important; transition:none !important; }
 }
+

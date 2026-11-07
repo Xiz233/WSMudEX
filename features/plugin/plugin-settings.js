@@ -213,6 +213,7 @@
           typeof ToolAction.SetHorizontalEnabled === "function"
         )
           ToolAction.SetHorizontalEnabled(flags.horizontalMenu !== false);
+        if (typeof WG.syncNativeChatPanel === "function") WG.syncNativeChatPanel();
         if (flags.chatDrawer === false) {
           typeof WG.setSideChatPanelOpen === "function" &&
             WG.setSideChatPanelOpen(false);
@@ -872,3 +873,4 @@
     };
   });
 })(window);
+
