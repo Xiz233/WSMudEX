@@ -111,6 +111,7 @@ const skills = {
       if (_0x4c05f8.is_custom) {
         _0xc3d72d.push('<span cmd="zc ', _0x4c05f8.id, '">推演</span>');
       }
+      _0xc3d72d.push('<span cmd="lingwu3 ', _0x4c05f8.id, '">入微</span>');
       _0xc3d72d.push('<span cmd="lingwu ', _0x4c05f8.id, '">进阶</span>');
       _0xc3d72d.push('<span cmd="lingwu2 ', _0x4c05f8.id, '">融合</span>');
       _0xc3d72d.push('<span cmd="fangqi ', _0x4c05f8.id, '">遗忘</span>');
@@ -870,3 +871,4 @@ return { skills, master };
     },
   );
 })(window);
+

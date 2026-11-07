@@ -510,7 +510,7 @@
         const commands = $('<div class="item-commands"></div>').appendTo(footer);
         if (owner === dialog.skills && WG.mimicDetailButton) commands.append(WG.mimicDetailButton(data.id));
         const id = String(data.id);
-        const actions = owner.master ? [['学习', 'xue ' + id + ' from ' + owner.master]] : [['进阶', 'lingwu ' + id], ['融合', 'lingwu2 ' + id], ['遗忘', 'fangqi ' + id]];
+        const actions = owner.master ? [['学习', 'xue ' + id + ' from ' + owner.master]] : [['入微', 'lingwu3 ' + id], ['进阶', 'lingwu ' + id], ['融合', 'lingwu2 ' + id], ['遗忘', 'fangqi ' + id]];
         if (owner.master && owner.is_follower) actions.push(['进阶', 'dc ' + owner.master + ' lingwu ' + id], ['遗忘', 'dc ' + owner.master + ' fangqi ' + id]);
         if (!owner.master && data.is_custom) actions.unshift(['推演', 'zc ' + id]);
         for (const [label, command] of actions) $('<span></span>').text(label).attr('cmd', command).appendTo(commands);
@@ -1031,3 +1031,4 @@
     install(window);
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this);
+
