@@ -17,6 +17,7 @@
       props.forEach(name=>root.style.removeProperty(name));
       WXMInkCommands.stop();
       WXMInkSkillValues.stop();
+      WXMInkLingshouDetails.stop();
       return;
     }
     WXMInkSkillValues.start();
@@ -26,6 +27,7 @@
     root.style.setProperty('--wxm-font',s.fontSize+'px');
     root.style.setProperty('--wxm-family',fontStack(s));
     root.style.setProperty('--wxm-code-family',commandFontStack(s));
+    WXMInkLingshouDetails.start();
     if(s.commandFont==='inherit') WXMInkCommands.stop();
     else WXMInkCommands.start();
   }

@@ -86,6 +86,36 @@ html[data-wxm-ink] .jh-lingshou-board .jh-lingshou-extra {
   line-height: 1.65;
 }
 
+html[data-wxm-ink] .jh-lingshou-extra > .wxm-lingshou-detail-row {
+  display: grid;
+  grid-template-columns: 5.1em minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
+  padding-block: 3px;
+}
+
+html[data-wxm-ink] .wxm-lingshou-detail-label {
+  color: var(--wxm-muted);
+  font-weight: 600;
+}
+
+html[data-wxm-ink] .wxm-lingshou-detail-value {
+  min-width: 0;
+  white-space: pre-line;
+}
+
+html[data-wxm-ink] .wxm-lingshou-metric {
+  display: inline-block;
+  max-width: 100%;
+}
+
+html[data-wxm-ink] .wxm-lingshou-number {
+  color: var(--wxm-blue);
+  margin-inline-start: 0.18em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
 html[data-wxm-ink] .jh-lingshou-board .jh-lingshou-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -207,5 +237,12 @@ html[data-wxm-ink] .jh-lingshou-board .jh-lingshou-action-group > .disabled {
 @container wxm-lingshou (max-width: 22em) {
   html[data-wxm-ink] .jh-lingshou-board .jh-lingshou-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container wxm-lingshou (max-width: 15em) {
+  html[data-wxm-ink] .jh-lingshou-extra > .wxm-lingshou-detail-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
   }
 }
