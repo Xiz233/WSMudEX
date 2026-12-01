@@ -1118,7 +1118,7 @@
                 role = currentRole.find('.role-name').text().trim() || currentRole.text().trim() || String(roleid);
             }
             GM_listValues().map(function (key) {
-                if (key.indexOf(role + "_") == 0) {
+                if (role && roleid != null && role !== String(roleid) && key.startsWith(role + "_")) {
                     var tmpVal = key.split(role + "_")[1];
                     console.log(tmpVal)
                     GM_setValue(roleid + "_" + tmpVal, GM_getValue(key, null))

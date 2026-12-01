@@ -616,11 +616,7 @@
         }
         if (typeof SendCommand != "function") return false;
         SendCommand(isCommand ? text : channel + " " + text);
-        input.val("").trigger("input");
-        if (isCommand) {
-          input.blur();
-          composer.find(".WG_side_chat_send").blur();
-        } else input.focus();
+        input.val("").trigger("input").focus();
         return true;
       },
       restoreSideChatHistory: function () {
@@ -909,6 +905,14 @@
             WG.Send("skgroup " + raw);
           });
         WG.updateQuickSkillState(WG.currentSkillGroup);
+        $(".WG_side_rail_left")
+          .off("click.WG_preset_rename")
+          .on("click.WG_preset_rename", ".WG_preset_rename", function () {
+            WG.openPluginSettings();
+            const input = document.getElementById("WG_plugin_loadout_name_" + this.dataset.presetKind + "_0");
+            input?.focus();
+            input?.select();
+          });
         if (WG.equipmentPickerOutsidePointerDown) {
           document.removeEventListener("pointerdown", WG.equipmentPickerOutsidePointerDown, true);
         }

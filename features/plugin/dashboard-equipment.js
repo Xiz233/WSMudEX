@@ -81,15 +81,15 @@
         return $("<div>").html(String(value)).text().trim() || "—";
       },
       quickLoadoutNamesVersion: 1,
-      getQuickLoadoutNamesKey: function () {
+      getQuickLoadoutNamesKey: function (kind = "equipment") {
         return (
-          String(legacy.getRoleId() || (G && G.id) || legacy.getRoleName() || "anonymous") +
-          "_WG_quick_loadout_names_v" +
+          String(WG.dashboardSessionRoleId ?? (legacy.getRoleId() || G.id || legacy.getRoleName() || "anonymous")) +
+          (kind === "skill" ? "_WG_quick_skill_loadout_names_v" : "_WG_quick_loadout_names_v") +
           WG.quickLoadoutNamesVersion
         );
       },
-      getQuickLoadoutNames: function () {
-        var saved = GM_getValue(WG.getQuickLoadoutNamesKey(), {}),
+      getQuickLoadoutNames: function (kind = "equipment") {
+        var saved = GM_getValue(WG.getQuickLoadoutNamesKey(kind), {}),
           names = {};
         if (!saved || typeof saved !== "object") return names;
         for (var group = 0; group < 3; group++)
@@ -97,41 +97,41 @@
             names[group] = saved[group].trim();
         return names;
       },
-      setQuickLoadoutNames: function (names) {
+      setQuickLoadoutNames: function (names, kind = "equipment") {
         var normalized = {};
         names = names && typeof names === "object" ? names : {};
         for (var group = 0; group < 3; group++) {
           var name = String(names[group] || "").trim();
           name && (normalized[group] = name.slice(0, 12));
         }
-        GM_setValue(WG.getQuickLoadoutNamesKey(), normalized);
+        GM_setValue(WG.getQuickLoadoutNamesKey(kind), normalized);
         WG.applyQuickLoadoutNames();
       },
-      setQuickLoadoutName: function (equipmentGroup, name) {
-        var group = Number(equipmentGroup);
-        if (group < 0 || group >= 3 || !Number.isInteger(group)) return;
-        var names = WG.getQuickLoadoutNames();
+      setQuickLoadoutName: function (group, name, kind = "equipment") {
+        if (!/^[0-2]$/.test(String(group))) return;
+        var names = WG.getQuickLoadoutNames(kind);
         names[group] = String(name || "").trim().slice(0, 12);
-        WG.setQuickLoadoutNames(names);
+        WG.setQuickLoadoutNames(names, kind);
       },
       resetQuickLoadoutNames: function () {
         WG.setQuickLoadoutNames({});
+        WG.setQuickLoadoutNames({}, "skill");
       },
       applyQuickLoadoutNames: function () {
-        var names = WG.getQuickLoadoutNames();
-        $(".WG_quick_loadout").each(function () {
-          var group = Number($(this).attr("data-equipment-group")),
-            fallback = Number.isInteger(group) && group >= 0 && group < 3
-              ? String(group + 1)
-              : "配装",
-            name = names[group] || fallback;
-          $(this)
-            .text(name)
-            .attr({
-              title: "切换到配装 " + (group + 1) + "：" + name,
-              "aria-label": "切换到配装 " + (group + 1) + "：" + name,
-            });
-        });
+        for (const [kind, selector, attribute, label] of [
+          ["equipment", ".WG_quick_loadout", "data-equipment-group", "装备"],
+          ["skill", ".WG_quick_skill_loadout", "data-skill-group", "功法"],
+        ]) {
+          const names = WG.getQuickLoadoutNames(kind);
+          $(selector).each(function () {
+            const group = Number(this.getAttribute(attribute));
+            const number = group + 1;
+            const name = names[group] || String(number);
+            const title = "切换到" + label + "预设 " + number + "：" + name;
+            if (this.textContent !== name) this.textContent = name;
+            $(this).attr({ title, "aria-label": title });
+          });
+        }
       },
       dashboardNumber: function (value) {
         var number = Number(value);
@@ -151,6 +151,7 @@
       resetDashboardSession: function (roleId) {
         var previousRole = WG.dashboardSessionRoleId ?? G.id;
         WG.dashboardSessionRoleId = roleId;
+        WG.applyQuickLoadoutNames();
         WG.updateQuickSkillState(null);
         WG.dashboardAttributeValues = {};
         WG.updateDashboardAttributes();

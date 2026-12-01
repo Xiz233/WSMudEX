@@ -26,8 +26,8 @@
                 </div>
               </section>
               <section class="WG_plugin_settings_section">
-                <div class="WG_plugin_settings_heading">配装快捷键</div>
-                <div class="WG_plugin_settings_desc WG_plugin_settings_section_desc">自定义左侧配装 1 / 2 / 3 按钮的显示名称。</div>
+                <div class="WG_plugin_settings_heading">预设名称</div>
+                <div class="WG_plugin_settings_desc WG_plugin_settings_section_desc">按角色保存在本机，留空恢复数字。</div>
                 <div class="WG_plugin_settings_loadouts"></div>
               </section>
               <section class="WG_plugin_settings_section">
@@ -278,8 +278,7 @@
         $(".WG_plugin_role_storage").text("功能开关随当前角色自动保存在本机；恢复默认仅影响当前角色。");
         var autoList = $(".WG_plugin_settings_auto").empty(),
           featureList = $(".WG_plugin_settings_features").empty(),
-          loadoutList = $(".WG_plugin_settings_loadouts").empty(),
-          loadoutNames = WG.getQuickLoadoutNames();
+          loadoutList = $(".WG_plugin_settings_loadouts").empty();
         WG.appendPluginSettingsSwitch(autoList, {
           kind: "auto",
           id: "autoAttack",
@@ -295,25 +294,28 @@
           enabled: WG.isPluginFeatureEnabled("autoAttackTeamMsg"),
         });
         WG.renderNativeAutoPerformConfig();
-        for (var group = 0; group < 3; group++) {
-          var loadoutRow = $("<label>", {
+        for (const [kind, label] of [["equipment", "装备"], ["skill", "功法"]]) {
+          const names = WG.getQuickLoadoutNames(kind);
+          for (let group = 0; group < 3; group++) {
+            const id = "WG_plugin_loadout_name_" + kind + "_" + group;
+            const title = label + " " + (group + 1);
+            const row = $("<label>", {
               class: "WG_plugin_settings_row WG_plugin_loadout_name_row",
-              for: "WG_plugin_loadout_name_" + group,
+              for: id,
             }).appendTo(loadoutList);
-          $("<span>", {
-            class: "WG_plugin_settings_name",
-            text: "配装 " + (group + 1),
-          }).appendTo(loadoutRow);
-          $("<input>", {
-            class: "WG_plugin_settings_input WG_plugin_loadout_name",
-            id: "WG_plugin_loadout_name_" + group,
-            type: "text",
-            maxlength: 12,
-            value: loadoutNames[group] || "",
-            placeholder: String(group + 1),
-            "data-equipment-group": String(group),
-            "aria-label": "配装 " + (group + 1) + "名称",
-          }).appendTo(loadoutRow);
+            $("<span>", { class: "WG_plugin_settings_name", text: title }).appendTo(row);
+            $("<input>", {
+              class: "WG_plugin_settings_input WG_plugin_loadout_name",
+              id,
+              type: "text",
+              maxlength: 12,
+              value: names[group] || "",
+              placeholder: String(group + 1),
+              "data-preset-group": String(group),
+              "data-preset-kind": kind,
+              "aria-label": title + "名称",
+            }).appendTo(row);
+          }
         }
         for (var feature of WG.pluginFeatureDefinitions)
           WG.appendPluginSettingsSwitch(featureList, {
@@ -403,6 +405,7 @@
         $(".WG_plugin_loadout_rules_back").trigger("focus");
       },
       openPluginSettings: function () {
+        WG.presetRenameTrigger = document.activeElement?.closest(".WG_preset_rename");
         if ($(".WG_plugin_settings_subpage:not([hidden])").length)
           WG.closePluginSettingsSubpages();
         WG.renderPluginSettings();
@@ -418,7 +421,9 @@
           .prop("hidden", true)
           .attr("aria-hidden", "true");
         var focusTarget = $('.right-bar > [command="pluginsettings"], .right-bar > [data-wsmud-command="pluginsettings"]').first();
-        focusTarget.trigger("focus");
+        if (WG.presetRenameTrigger?.isConnected) WG.presetRenameTrigger.focus();
+        else focusTarget.trigger("focus");
+        WG.presetRenameTrigger = null;
       },
       parsePluginAutoPerformIds: function (value) {
         var source = Array.isArray(value)
@@ -816,11 +821,18 @@
             ".WG_plugin_loadout_name",
             function () {
               WG.setQuickLoadoutName(
-                $(this).attr("data-equipment-group"),
-                $(this).val(),
+                this.dataset.presetGroup,
+                this.value,
+                this.dataset.presetKind,
               );
             },
           )
+          .on("keydown.WG_plugin_settings", ".WG_plugin_loadout_name", function (event) {
+            if (event.key !== "Enter" || event.originalEvent?.isComposing ||
+                event.originalEvent?.keyCode === 229) return;
+            event.preventDefault();
+            this.blur();
+          })
           .on(
             "change.WG_plugin_settings",
             ".WG_plugin_loadout_rule_select",
