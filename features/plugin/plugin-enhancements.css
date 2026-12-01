@@ -398,9 +398,52 @@ html:not(.WG_feature_chatDrawer_off) .chat-panel.WG_legacy_chat_panel {
     background: #351010;
 }
 .WG_side_chat_input_row {
+    position: relative;
     display: flex;
     height: 2.15em;
 }
+.WG_side_chat_input[data-wxm-chat-command] {
+    font-family: var(--wxm-code-family, monospace);
+}
+.WG_chat_command_suggestions {
+    position: absolute;
+    inset-inline: 0;
+    bottom: calc(100% + 4px);
+    z-index: 2;
+    max-height: min(18em, 42vh);
+    margin: 0;
+    padding: 3px;
+    overflow: auto;
+    list-style: none;
+    border: 1px solid var(--wxm-control, #666);
+    border-radius: var(--wxm-radius, 2px);
+    background: var(--wxm-panel, #181818);
+    color: var(--wxm-text, #ddd);
+    font-size: .85em;
+    line-height: 1.45;
+}
+.WG_chat_command_suggestions[hidden] { display: none; }
+.WG_chat_command_suggestions > li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 .65em;
+    padding: 4px 6px;
+    cursor: pointer;
+}
+.WG_chat_command_suggestions > li[aria-selected="true"],
+.WG_chat_command_suggestions > li:hover {
+    background: var(--wxm-tint, #26394b);
+    outline: 1px solid var(--wxm-focus, #4daafc);
+    outline-offset: -1px;
+}
+.WG_chat_command_suggestions code {
+    background: none;
+    color: var(--wxm-blue, #88c5f0);
+    font-family: var(--wxm-code-family, monospace);
+    overflow-wrap: anywhere;
+}
+.WG_chat_command_suggestions span { color: var(--wxm-muted, #aaa); }
 .WG_side_chat_input {
     flex: 1 1 auto;
     min-width: 0;
@@ -617,36 +660,6 @@ html:not(.WG_feature_chatDrawer_off) .chat-panel.WG_legacy_chat_panel {
     margin-bottom: 0 !important;
     overflow-y: auto;
 }
-.WG_command_bar {
-    display: flex;
-    flex: 0 0 auto;
-    align-items: center;
-    gap: .5em;
-    min-width: 0;
-    padding: .25em .5em;
-    border-top: 1px solid var(--wxm-line, #454545);
-    background: var(--wxm-panel, #181818);
-    color: var(--wxm-text, #ccc);
-}
-.WG_command_bar > label {
-    margin: 0;
-    white-space: nowrap;
-    color: var(--wxm-muted, #aaa);
-}
-.WG_command_bar > .WG_command_input {
-    flex: 0 1 32em;
-    width: 100%;
-    min-width: 0;
-    padding: .3em .55em;
-    background: var(--wxm-input, #222);
-    border: 1px solid var(--wxm-control, #666);
-    border-radius: var(--wxm-radius, 2px);
-    color: var(--wxm-text, #eee);
-    font: inherit;
-    font-family: var(--wxm-code-family, inherit);
-}
-.WG_command_bar > .WG_command_input::placeholder { color: var(--wxm-muted, #aaa); }
-.WG_command_bar > button,
 .item-commands > .WG_low_hp_button {
     padding: .25em .65em;
     border: 1px solid var(--wxm-control, #666);
@@ -666,12 +679,10 @@ html:not(.WG_feature_chatDrawer_off) .chat-panel.WG_legacy_chat_panel {
 .room-commands:has(> .WG_low_hp_button) > .act-item {
     vertical-align: top;
 }
-.WG_command_bar > button:hover,
 :is(.room-commands, .item-commands) > .WG_low_hp_button:hover:not(:disabled) {
     border-color: var(--wxm-focus, #4daafc);
     background: var(--wxm-tint, #26394b);
 }
-.WG_command_bar > :focus-visible,
 :is(.room-commands, .item-commands) > .WG_low_hp_button:focus-visible {
     outline: 1px solid var(--wxm-focus, #4daafc);
     outline-offset: 1px;
@@ -2450,6 +2461,9 @@ body.WG_map_modal_open {
 }
 .WG_floating_toggle.WG_dragging {
     cursor: grabbing;
+}
+body:has(.WG_side_chat_open) .WG_floating_toggle {
+    right: calc(var(--WG-right-rail-width) + 8px);
 }
 .WG_floating_toggle.WG_position_locked {
     cursor: pointer;

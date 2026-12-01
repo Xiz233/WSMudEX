@@ -8,6 +8,127 @@
     let forceRequest = null;
     let recoveryObserver;
 
+    const chatCommands = [
+      ["go", "前往出口", true],
+      ["look", "查看当前地点"],
+      ["score", "查看角色属性"],
+      ["pack", "打开背包"],
+      ["cha", "查看技能"],
+      ["tasks", "查看任务"],
+      ["dazuo", "打坐"],
+      ["liaoshang", "疗伤"],
+      ["state stop", "停止当前行动"],
+      ["state info", "查看当前状态"],
+      ["jh", "打开江湖"],
+    ];
+    const directions = {
+      north: "北", south: "南", east: "东", west: "西",
+      northeast: "东北", northwest: "西北", southeast: "东南", southwest: "西南",
+      northup: "北上", southup: "南上", eastup: "东上", westup: "西上",
+      northdown: "北下", southdown: "南下", eastdown: "东下", westdown: "西下",
+      up: "上", down: "下", enter: "进入", out: "出去",
+    };
+
+    function getChatCommandSuggestions(value) {
+      const text = value.trimStart();
+      if (!text.startsWith("/")) return [];
+      const query = text.slice(1).trimStart().toLowerCase().replace(/\s+/g, " ");
+      if (query.startsWith("go ")) {
+        const exits = global.Process?.room_exits;
+        const available = exits && typeof exits === "object"
+          ? Object.keys(exits).filter(direction => exits[direction])
+          : G.exits instanceof Map ? [...G.exits.keys()] : Object.keys(directions);
+        const prefix = query.slice(3);
+        return available.filter(direction =>
+          Object.hasOwn(directions, direction) && direction.startsWith(prefix)
+        ).map(direction => ["go " + direction, directions[direction]]);
+      }
+      return chatCommands.filter(([command, , takesArgument]) =>
+        command.startsWith(query) && (command !== query || takesArgument)
+      );
+    }
+
+    function installChatCommandSuggestions(input) {
+      const list = document.createElement("ul");
+      list.id = "WG_chat_command_suggestions";
+      list.className = "WG_chat_command_suggestions";
+      list.setAttribute("role", "listbox");
+      list.setAttribute("aria-label", "指令候选");
+      list.hidden = true;
+      input.parentElement.prepend(list);
+      input.setAttribute("role", "combobox");
+      input.setAttribute("aria-controls", list.id);
+      input.setAttribute("aria-autocomplete", "list");
+      input.setAttribute("aria-expanded", "false");
+      let matches = [];
+      let selected = 0;
+
+      function close() {
+        matches = [];
+        list.hidden = true;
+        input.setAttribute("aria-expanded", "false");
+        input.removeAttribute("aria-activedescendant");
+      }
+
+      function select(index) {
+        selected = index;
+        for (const [i, option] of Array.from(list.children).entries())
+          option.setAttribute("aria-selected", String(i === index));
+        const option = list.children[index];
+        input.setAttribute("aria-activedescendant", option.id);
+        option.scrollIntoView({block: "nearest"});
+      }
+
+      function refresh() {
+        const isCommand = input.value.trimStart().startsWith("/");
+        input.toggleAttribute("data-wxm-chat-command", isCommand);
+        if (document.activeElement !== input || !isCommand) return close();
+        matches = getChatCommandSuggestions(input.value);
+        if (!matches.length) return close();
+        list.replaceChildren(...matches.map(([command, description], index) => {
+          const option = document.createElement("li");
+          const name = document.createElement("code");
+          const label = document.createElement("span");
+          option.id = list.id + "-" + index;
+          option.dataset.index = index;
+          option.setAttribute("role", "option");
+          name.textContent = "/" + command;
+          label.textContent = description;
+          option.append(name, label);
+          return option;
+        }));
+        list.hidden = false;
+        input.setAttribute("aria-expanded", "true");
+        select(0);
+      }
+
+      function complete(index) {
+        const [command, , takesArgument] = matches[index];
+        input.value = "/" + command + (takesArgument ? " " : "");
+        input.setSelectionRange(input.value.length, input.value.length);
+        if (takesArgument) refresh();
+        else close();
+      }
+
+      $(input).on("input focus compositionend", refresh).on("blur", close);
+      input.addEventListener("keydown", event => {
+        if (list.hidden || event.isComposing || event.keyCode === 229 ||
+            event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+        if (event.key === "Escape") close();
+        else if (event.key === "Tab") complete(selected);
+        else if (event.key === "ArrowDown") select((selected + 1) % matches.length);
+        else if (event.key === "ArrowUp") select((selected + matches.length - 1) % matches.length);
+        else return;
+        event.preventDefault();
+        event.stopPropagation();
+      });
+      list.addEventListener("pointerdown", event => event.preventDefault());
+      list.addEventListener("click", event => {
+        const option = event.target.closest("[data-index]");
+        if (option && !list.hidden) complete(Number(option.dataset.index));
+      });
+    }
+
     function finishForceRequest(message) {
       if (!forceRequest) return;
       clearTimeout(forceRequest.timer);
@@ -93,29 +214,7 @@
     }
 
     Object.assign(WG, {
-      initCommandBar: function () {
-        const actions = document.querySelector(".container > .content-bottom");
-        if (!actions) return;
-        let bar = document.querySelector(".container .WG_command_bar");
-        if (!bar) {
-          bar = $('<form class="WG_command_bar"><label for="WG_command_input">指令</label><input id="WG_command_input" class="WG_command_input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="输入游戏指令"><button type="submit">发送</button></form>')[0];
-          const input = bar.querySelector("input");
-          bar.addEventListener("submit", function (event) {
-            event.preventDefault();
-            const command = input.value.trim();
-            if (!command) return;
-            SendCommand(command);
-            input.value = "";
-            document.activeElement?.blur();
-          });
-          input.addEventListener("keydown", function (event) {
-            if (event.key === "Escape" && !event.isComposing) input.blur();
-          });
-        }
-        if (actions.nextElementSibling !== bar) actions.after(bar);
-      },
       initManualControls: function () {
-        WG.initCommandBar();
         scanRecoveryActions(document.documentElement);
         if (recoveryObserver) return;
         recoveryObserver = new MutationObserver(records => {
@@ -461,10 +560,12 @@
         var host = $(".WG_side_chat_panel_host").first(),
           composer = host.children(".WG_side_chat_composer").first();
         if (!host.length) return $();
-        if (!composer.length)
+        if (!composer.length) {
           composer = $(
-            '<div class="WG_side_chat_composer" data-channel="chat"><div class="WG_side_chat_channels" role="toolbar" aria-label="发送频道"><button type="button" data-chat-channel="chat" class="is-selected">世界</button><button type="button" data-chat-channel="tm">队伍</button><button type="button" data-chat-channel="fam">门派</button><button type="button" data-chat-channel="say">房间</button><button type="button" data-chat-channel="es">全区</button><button type="button" data-chat-channel="pty">帮派</button></div><div class="WG_side_chat_input_row"><input class="WG_side_chat_input" type="text" maxlength="100" autocomplete="off" aria-label="聊天内容"><button class="WG_side_chat_send" type="button">发送</button></div></div>',
+            '<div class="WG_side_chat_composer" data-channel="chat"><div class="WG_side_chat_channels" role="toolbar" aria-label="发送频道"><button type="button" data-chat-channel="chat" class="is-selected">世界</button><button type="button" data-chat-channel="tm">队伍</button><button type="button" data-chat-channel="fam">门派</button><button type="button" data-chat-channel="say">房间</button><button type="button" data-chat-channel="es">全区</button><button type="button" data-chat-channel="pty">帮派</button></div><div class="WG_side_chat_input_row"><input class="WG_side_chat_input" type="text" autocomplete="off" aria-label="聊天或游戏指令" placeholder="聊天，/ 输入指令"><button class="WG_side_chat_send" type="button">发送</button></div></div>',
           ).appendTo(host);
+          installChatCommandSuggestions(composer[0].querySelector(".WG_side_chat_input"));
+        }
         composer
           .off("click.WG_side_chat_composer keydown.WG_side_chat_composer")
           .on(
@@ -487,7 +588,8 @@
             WG.sendSideChatMessage(composer);
           })
           .on("keydown.WG_side_chat_composer", ".WG_side_chat_input", function (event) {
-            if (event.key !== "Enter" || event.isComposing) return;
+            if (event.key !== "Enter" || event.isComposing || event.originalEvent?.isComposing ||
+                event.originalEvent?.keyCode === 229) return;
             event.preventDefault();
             WG.sendSideChatMessage(composer);
           });
@@ -504,15 +606,21 @@
           message = String(input.val() || "").trim(),
           channel = composer.attr("data-channel") || "chat";
         if (!message) return false;
-        if (message.length > 100) {
+        const isCommand = message.startsWith("/");
+        const text = isCommand ? message.slice(1).trim() : message;
+        if (!text) return false;
+        if (!isCommand && text.length > 100) {
           typeof ReceiveMessage == "function" &&
             ReceiveMessage("<hir>你输入的内容太多了。</hir>");
           return false;
         }
         if (typeof SendCommand != "function") return false;
-        input.val("");
-        SendCommand(channel + " " + message);
-        input.focus();
+        SendCommand(isCommand ? text : channel + " " + text);
+        input.val("").trigger("input");
+        if (isCommand) {
+          input.blur();
+          composer.find(".WG_side_chat_send").blur();
+        } else input.focus();
         return true;
       },
       restoreSideChatHistory: function () {
@@ -587,8 +695,10 @@
               "aria-expanded": "true",
             })
             .addClass("WG_chat_tool_active");
-          composer.find(".WG_side_chat_input").val("").focus();
+          composer.find(".WG_side_chat_input").val("").trigger("input").focus();
+          WG.restoreFloatingTogglePosition();
         } else {
+          composer.find(".WG_side_chat_input").blur();
           WG.restoreSideChatHistory();
           rail
             .removeClass("WG_side_chat_open")
@@ -1092,22 +1202,13 @@
         var button = $(".WG_floating_toggle");
         if (!button.length) return;
         var position = WG.clampFloatingTogglePosition(left, top, button);
-        const bar = document.querySelector(".container > .WG_command_bar");
-        const box = bar?.getBoundingClientRect();
+        const inputRow = document.querySelector(".WG_side_chat_view:not([hidden]) .WG_side_chat_input_row");
+        const row = inputRow?.getBoundingClientRect();
         const width = button.outerWidth();
         const height = button.outerHeight();
-        if (box?.height && position.left < box.right && position.left + width > box.left &&
-            position.top < box.bottom && position.top + height > box.top) {
-          const toRight = box.right + 8;
-          const toLeft = box.left - width - 8;
-          if (toRight + width <= window.innerWidth - 8) position.left = toRight;
-          else if (toLeft >= 8) position.left = toLeft;
-          else {
-            const footer = bar.parentElement.querySelector(".bottom-bar");
-            const openMenu = footer?.querySelector(".right-bar.WG_horizontal_menu_open");
-            const safeTop = openMenu?.getBoundingClientRect().top ?? footer?.getBoundingClientRect().top ?? box.top;
-            position.top = Math.max(8, safeTop - height - 8);
-          }
+        if (row?.height && position.left < row.right && position.left + width > row.left &&
+            position.top < row.bottom && position.top + height > row.top) {
+          position.left = Math.max(8, row.left - width - 8);
         }
         button.css({
           left: position.left + "px",
@@ -1125,13 +1226,7 @@
         var savedPosition = window.localStorage.getItem(
           WG.floatingTogglePositionKey,
         );
-        if (!savedPosition) {
-          const rect = document.querySelector(".WG_floating_toggle")?.getBoundingClientRect();
-          if (rect?.width && rect.height) {
-            WG.applyFloatingTogglePosition(rect.left, rect.top, false);
-          }
-          return;
-        }
+        if (!savedPosition) return;
         try {
           savedPosition = JSON.parse(savedPosition);
           Number.isFinite(savedPosition.left) &&
