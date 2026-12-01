@@ -1,0 +1,211 @@
+/* Native Jianghu beast boards use the same palette as the rest of the extension. */
+html[data-wxm-ink] .jh-lingshou-board {
+  container: wxm-lingshou / inline-size;
+  gap: 12px;
+  color: var(--wxm-text);
+  --wxm-beast-gap: 8px;
+}
+
+html[data-wxm-ink] .dialog-fb:has(> .fb-right .jh-lingshou-board) > .fb-left .fb-item {
+  box-sizing: border-box;
+  padding: 6px 10px;
+  border: 1px solid var(--wxm-line);
+  border-radius: var(--wxm-radius);
+  background: var(--wxm-panel);
+  color: var(--wxm-text);
+  line-height: 1.5;
+  white-space: normal;
+}
+
+html[data-wxm-ink] .dialog-fb:has(> .fb-right .jh-lingshou-board) > .fb-left .fb-item:is(.select,.selected) {
+  background: var(--wxm-tint);
+  color: var(--wxm-selected);
+  border-color: var(--wxm-focus);
+  font-weight: 600;
+}
+
+html[data-wxm-ink] .jh-lingshou-board :is(.jh-lingshou-summary-bar,.jh-lingshou-controls) {
+  gap: var(--wxm-beast-gap);
+}
+
+html[data-wxm-ink] .jh-lingshou-board .jh-lingshou-summary-bar {
+  flex-wrap: wrap;
+  overflow: visible;
+  padding-bottom: 0;
+}
+
+html[data-wxm-ink] .jh-lingshou-board .jh-lingshou-controls {
+  padding: 8px 0;
+  border-block: 1px solid var(--wxm-line);
+}
+
+html[data-wxm-ink] .jh-lingshou-board .jh-lingshou-control-group {
+  gap: 5px;
+}
+
+html[data-wxm-ink] .jh-lingshou-board :is(.jh-lingshou-card,.jh-lingshou-module,.jh-lingshou-manifesto,.jh-lingshou-policy,.jh-lingshou-empty,.jh-lingshou-notice) {
+  border: 1px solid var(--wxm-line);
+  border-radius: var(--wxm-radius);
+  background: var(--wxm-panel);
+  color: var(--wxm-text);
+  padding: 10px 12px;
+}
+
+html[data-wxm-ink] .jh-lingshou-board .jh-lingshou-card {
+  gap: 10px;
+}
+
+html[data-wxm-ink] .jh-lingshou-board .jh-lingshou-card.active {
+  border-inline-start: 3px solid var(--wxm-accent);
+  padding-inline-start: 10px;
+}
+
+html[data-wxm-ink] .jh-lingshou-board .jh-lingshou-card.selected {
+  border-color: var(--wxm-focus);
+}
+
+html[data-wxm-ink] .jh-lingshou-board .jh-lingshou-card-body {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 15em);
+  gap: 16px;
+  align-items: start;
+}
+
+html[data-wxm-ink] .jh-lingshou-board .jh-lingshou-name {
+  gap: 6px;
+  font-weight: 600;
+}
+
+html[data-wxm-ink] .jh-lingshou-board :is(.jh-lingshou-meta,.jh-lingshou-module-desc,.jh-lingshou-control-label,.jh-lingshou-strategy > strong) {
+  color: var(--wxm-muted);
+}
+
+html[data-wxm-ink] .jh-lingshou-board .jh-lingshou-extra {
+  border-top: 1px solid var(--wxm-line);
+  padding-top: 8px;
+  color: var(--wxm-text);
+  line-height: 1.65;
+}
+
+html[data-wxm-ink] .jh-lingshou-board .jh-lingshou-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 8px 0 10px;
+}
+
+html[data-wxm-ink] .jh-lingshou-board .jh-lingshou-stat {
+  min-width: 0;
+  padding: 4px 8px;
+  border-color: var(--wxm-line);
+  border-radius: var(--wxm-radius);
+  background: var(--wxm-raised);
+  color: var(--wxm-muted);
+  white-space: normal;
+}
+
+html[data-wxm-ink] .jh-lingshou-board .jh-lingshou-stats .jh-lingshou-stat {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+html[data-wxm-ink] .jh-lingshou-board .jh-lingshou-stat > strong {
+  color: var(--wxm-blue);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-wxm-ink] .jh-lingshou-board .jh-lingshou-actions {
+  justify-content: flex-start;
+  gap: 10px;
+  border-inline-start: 1px solid var(--wxm-line);
+  padding-inline-start: 12px;
+}
+
+html[data-wxm-ink] .jh-lingshou-board .jh-lingshou-action-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+html[data-wxm-ink] .jh-lingshou-board .jh-lingshou-strategy > strong {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+html[data-wxm-ink] .jh-lingshou-board :is(.jh-lingshou-status-badge,.jh-lingshou-badge,.jh-lingshou-lock) {
+  border-color: var(--wxm-line);
+  border-radius: var(--wxm-radius);
+  background: var(--wxm-raised);
+  color: var(--wxm-muted);
+  text-shadow: none;
+}
+
+html[data-wxm-ink] .jh-lingshou-board :is(.jh-lingshou-status-badge,.jh-lingshou-module-group.open .jh-lingshou-module-head > strong) { color: var(--wxm-green); }
+html[data-wxm-ink] .jh-lingshou-board :is(.jh-lingshou-badge.unique,.jh-lingshou-lock.locked,.jh-lingshou-module-group.paused .jh-lingshou-module-head > strong) { color: var(--wxm-yellow); }
+html[data-wxm-ink] .jh-lingshou-board .jh-lingshou-badge.mutant { color: var(--wxm-purple); }
+html[data-wxm-ink] .jh-lingshou-board :is(.jh-lingshou-section-title,.jh-lingshou-module-group.planned .jh-lingshou-module-head > strong) { color: var(--wxm-blue); }
+html[data-wxm-ink] .jh-lingshou-board .jh-lingshou-module-head > span { color: var(--wxm-text); }
+
+html[data-wxm-ink] .jh-lingshou-board .jh-lingshou-card-message {
+  background: var(--wxm-raised);
+  color: var(--wxm-text);
+  border-color: var(--wxm-accent);
+}
+
+html[data-wxm-ink] .jh-lingshou-board .jh-lingshou-module-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16em), 1fr));
+}
+
+html[data-wxm-ink] .jh-lingshou-board :is(.jh-lingshou-control-group > span:not(.jh-lingshou-control-label),.jh-lingshou-action-group > span,.jh-lingshou-empty-actions > span) {
+  box-sizing: border-box;
+  min-height: 1.95em;
+  min-width: 0;
+  margin: 0;
+  padding: 3px 9px;
+  background: var(--wxm-raised);
+  color: var(--wxm-text);
+  border: 1px solid var(--wxm-control);
+  border-radius: var(--wxm-radius);
+}
+
+html[data-wxm-ink] .jh-lingshou-board .jh-lingshou-action-group > [cmd^="lingshou jh release "] { color: var(--wxm-red); }
+html[data-wxm-ink] .jh-lingshou-board :is(.jh-lingshou-control-group,.jh-lingshou-action-group,.jh-lingshou-empty-actions) > [cmd]:hover {
+  background: var(--wxm-tint);
+  border-color: var(--wxm-focus);
+}
+
+html[data-wxm-ink] .jh-lingshou-board :is(.jh-lingshou-control-group,.jh-lingshou-strategy) > :is(.select,.selected) {
+  background: var(--wxm-tint);
+  color: var(--wxm-selected);
+  border-color: var(--wxm-focus);
+  font-weight: 600;
+}
+
+html[data-wxm-ink^="hc-"] .jh-lingshou-board :is(.jh-lingshou-control-group,.jh-lingshou-strategy) > :is(.select,.selected) {
+  box-shadow: inset 0 -2px var(--wxm-focus);
+}
+
+html[data-wxm-ink] .jh-lingshou-board .jh-lingshou-action-group > .disabled {
+  color: var(--wxm-muted);
+  background: var(--wxm-panel);
+  border-color: var(--wxm-line);
+  cursor: default;
+}
+
+@container wxm-lingshou (max-width: 37em) {
+  html[data-wxm-ink] .jh-lingshou-board .jh-lingshou-card-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  html[data-wxm-ink] .jh-lingshou-board .jh-lingshou-actions {
+    border-inline-start: 0;
+    border-top: 1px solid var(--wxm-line);
+    padding: 10px 0 0;
+  }
+}
+
+@container wxm-lingshou (max-width: 22em) {
+  html[data-wxm-ink] .jh-lingshou-board .jh-lingshou-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
