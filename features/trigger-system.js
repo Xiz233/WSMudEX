@@ -41,7 +41,6 @@
       getRole: function () {
         return role;
       },
-      timers: { setTimeout, clearTimeout },
       Date,
     },
   );

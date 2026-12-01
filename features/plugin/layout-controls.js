@@ -76,6 +76,7 @@
       const button = document.createElement("button");
       button.type = "button";
       button.className = "WG_low_hp_button";
+      if (row.matches(".room-commands")) button.classList.add("act-item");
       button.textContent = "残血";
       button.title = "卸下当前内功，再装回同一门内功";
       button.disabled = Boolean(forceRequest);
@@ -93,8 +94,8 @@
 
     Object.assign(WG, {
       initCommandBar: function () {
-        const log = document.querySelector(".container .content-message");
-        if (!log) return;
+        const actions = document.querySelector(".container > .content-bottom");
+        if (!actions) return;
         let bar = document.querySelector(".container .WG_command_bar");
         if (!bar) {
           bar = $('<form class="WG_command_bar"><label for="WG_command_input">指令</label><input id="WG_command_input" class="WG_command_input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="输入游戏指令"><button type="submit">发送</button></form>')[0];
@@ -111,7 +112,7 @@
             if (event.key === "Escape" && !event.isComposing) input.blur();
           });
         }
-        if (log.nextElementSibling !== bar) log.after(bar);
+        if (actions.nextElementSibling !== bar) actions.after(bar);
       },
       initManualControls: function () {
         WG.initCommandBar();
@@ -397,7 +398,6 @@
         if (!roomPanel.parent().is(middleSplit)) roomPanel.appendTo(middleSplit);
         if (!messagePanel.parent().is(middleSplit))
           messagePanel.appendTo(middleSplit);
-        WG.initCommandBar();
         shell.children(".WG_chat_drawer_bar").remove();
         var controls = middleSplit
           .children(".WG_info_panel_controls")
@@ -1092,6 +1092,23 @@
         var button = $(".WG_floating_toggle");
         if (!button.length) return;
         var position = WG.clampFloatingTogglePosition(left, top, button);
+        const bar = document.querySelector(".container > .WG_command_bar");
+        const box = bar?.getBoundingClientRect();
+        const width = button.outerWidth();
+        const height = button.outerHeight();
+        if (box?.height && position.left < box.right && position.left + width > box.left &&
+            position.top < box.bottom && position.top + height > box.top) {
+          const toRight = box.right + 8;
+          const toLeft = box.left - width - 8;
+          if (toRight + width <= window.innerWidth - 8) position.left = toRight;
+          else if (toLeft >= 8) position.left = toLeft;
+          else {
+            const footer = bar.parentElement.querySelector(".bottom-bar");
+            const openMenu = footer?.querySelector(".right-bar.WG_horizontal_menu_open");
+            const safeTop = openMenu?.getBoundingClientRect().top ?? footer?.getBoundingClientRect().top ?? box.top;
+            position.top = Math.max(8, safeTop - height - 8);
+          }
+        }
         button.css({
           left: position.left + "px",
           top: position.top + "px",
@@ -1108,7 +1125,13 @@
         var savedPosition = window.localStorage.getItem(
           WG.floatingTogglePositionKey,
         );
-        if (!savedPosition) return;
+        if (!savedPosition) {
+          const rect = document.querySelector(".WG_floating_toggle")?.getBoundingClientRect();
+          if (rect?.width && rect.height) {
+            WG.applyFloatingTogglePosition(rect.left, rect.top, false);
+          }
+          return;
+        }
         try {
           savedPosition = JSON.parse(savedPosition);
           Number.isFinite(savedPosition.left) &&

@@ -1,7 +1,6 @@
 /** Tampermonkey/GreasyFork API compatibility layer backed by localStorage. */
 let unsafeWindow = window,
-  GM_info = {};
-var httpRequest = new XMLHttpRequest();
+  GM_info = { script: { version: document.currentScript?.dataset.wsmudVersion ?? "" } };
 function GM_addStyle(e) {
   try {
     var t = document.createElement("style");
@@ -85,14 +84,3 @@ function GM_exportToFile() {
       ".json",
   );
 }
-(httpRequest.open("GET", "http://wsmud.ii74.com/S/version", !0),
-  httpRequest.send(),
-  (httpRequest.onreadystatechange = function () {
-    var e;
-    4 == httpRequest.readyState &&
-      200 == httpRequest.status &&
-      ((e = httpRequest.responseText),
-      console.log(e),
-      (GM_info.script = JSON.parse(e)));
-  }),
-  (GM_info.script = { version: "" }));

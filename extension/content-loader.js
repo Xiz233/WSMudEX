@@ -72,6 +72,7 @@
   ];
 
   let extensionEnabled = true;
+  let settingsSyncTimer;
 
   function pageLoadPlan() {
     return (
@@ -81,7 +82,7 @@
     );
   }
 
-  function injectPageScript(scriptUrl) {
+  function injectPageScript(scriptUrl, version) {
     if (!extensionEnabled) {
       return Promise.resolve();
     }
@@ -89,6 +90,7 @@
     return new Promise((resolve) => {
       const scriptElement = document.createElement("script");
       scriptElement.src = scriptUrl;
+      if (version) scriptElement.dataset.wsmudVersion = version;
       scriptElement.onload = () => {
         console.log("脚本加载成功:", scriptUrl);
         resolve();
@@ -119,9 +121,11 @@
       : injectPageScript(chrome.runtime.getURL('features/plugin/overlay-bootstrap.js'))
           .then(waitForOverlayClient);
     scriptPaths.forEach((scriptPath) => {
-      loadingSequence = loadingSequence.then(() =>
-        extensionEnabled ? injectPageScript(chrome.runtime.getURL(scriptPath)) : undefined,
-      );
+      loadingSequence = loadingSequence.then(() => {
+        if (!extensionEnabled) return;
+        const version = scriptPath === "runtime/userscript-compat.js" ? chrome.runtime.getManifest().version : undefined;
+        return injectPageScript(chrome.runtime.getURL(scriptPath), version);
+      });
     });
     return loadingSequence.then(() => {
       if (extensionEnabled && !shouldReplaceGameClient() && typeof window.dispatchEvent === 'function') {
@@ -133,19 +137,14 @@
   function waitForOverlayClient() {
     const ready = () => document.querySelector('.content-message') && document.querySelector('.dialog');
     if (ready()) return Promise.resolve();
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve) => {
       const observer = new MutationObserver(() => {
         if (ready()) {
           observer.disconnect();
-          clearTimeout(timer);
           resolve();
         }
       });
-      const timer = setTimeout(() => {
-        observer.disconnect();
-        reject(new Error('改版客户端尚未就绪，跳过插件加载'));
-      }, 15000);
-      observer.observe(document.documentElement, { childList: true, subtree: true });
+      observer.observe(document, { childList: true, subtree: true });
     });
   }
 
@@ -262,7 +261,8 @@
         }
       })
       .catch((error) => {
-        console.error("脚本加载过程中出现错误:", error);
+        if (!stopOnInvalidatedContext(error))
+          console.error("脚本加载过程中出现错误:", error);
       });
   }
 
@@ -281,13 +281,35 @@
     );
   }
 
+  function stopOnInvalidatedContext(error) {
+    if (!/Extension context invalidated/i.test(error?.message || "")) return false;
+    stopSettingsSync();
+    return true;
+  }
+
+  function stopSettingsSync() {
+    clearInterval(settingsSyncTimer);
+    window.removeEventListener("pagehide", persistPageSettings);
+    window.removeEventListener("beforeunload", persistPageSettings);
+  }
+
   function persistPageSettings() {
-    const sync = pageSettingsSync();
-    if (!sync || !chrome.storage || !chrome.storage.local) {
-      return;
+    try {
+      if (!chrome.runtime?.id) {
+        stopSettingsSync();
+        return;
+      }
+      const sync = pageSettingsSync();
+      if (!sync || !chrome.storage?.local) return;
+      const snapshot = sync.wrapSnapshot(sync.readPageStorage(localStorage));
+      chrome.storage.local.set({ [sync.SNAPSHOT_KEY]: snapshot }).catch((error) => {
+        if (!stopOnInvalidatedContext(error))
+          console.warn("无法保存插件设置:", error);
+      });
+    } catch (error) {
+      if (!stopOnInvalidatedContext(error))
+        console.warn("无法保存插件设置:", error);
     }
-    const snapshot = sync.wrapSnapshot(sync.readPageStorage(localStorage));
-    chrome.storage.local.set({ [sync.SNAPSHOT_KEY]: snapshot });
   }
 
   function hydratePageSettings(storedSettings) {
@@ -315,7 +337,7 @@
       }
 
       if (typeof setInterval === "function") {
-        setInterval(persistPageSettings, 2000);
+        settingsSyncTimer = setInterval(persistPageSettings, 2000);
       }
       if (typeof window !== "undefined" && window.addEventListener) {
         window.addEventListener("pagehide", persistPageSettings);
