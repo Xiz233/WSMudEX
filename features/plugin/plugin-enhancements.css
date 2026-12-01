@@ -617,6 +617,64 @@ html:not(.WG_feature_chatDrawer_off) .chat-panel.WG_legacy_chat_panel {
     margin-bottom: 0 !important;
     overflow-y: auto;
 }
+.WG_command_bar {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: .5em;
+    min-width: 0;
+    padding: .35em .55em;
+    border-top: 1px solid var(--wxm-line, #454545);
+    background: var(--wxm-panel, #181818);
+    color: var(--wxm-text, #ccc);
+}
+.WG_command_bar > label {
+    margin: 0;
+    white-space: nowrap;
+    color: var(--wxm-muted, #aaa);
+}
+.WG_command_bar > .WG_command_input {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: .3em .55em;
+    background: var(--wxm-input, #222);
+    border: 1px solid var(--wxm-control, #666);
+    border-radius: var(--wxm-radius, 2px);
+    color: var(--wxm-text, #eee);
+    font: inherit;
+    font-family: var(--wxm-code-family, inherit);
+}
+.WG_command_bar > .WG_command_input::placeholder { color: var(--wxm-muted, #aaa); }
+.WG_command_bar > button,
+:is(.room-commands, .item-commands) > .WG_low_hp_button {
+    padding: .25em .65em;
+    border: 1px solid var(--wxm-control, #666);
+    border-radius: var(--wxm-radius, 2px);
+    background: var(--wxm-raised, #292929);
+    color: var(--wxm-text, #ccc);
+    font: inherit;
+    line-height: 1.5;
+    white-space: nowrap;
+    cursor: pointer;
+}
+:is(.room-commands, .item-commands) > .WG_low_hp_button {
+    margin-inline: .2em;
+    vertical-align: middle;
+}
+.WG_command_bar > button:hover,
+:is(.room-commands, .item-commands) > .WG_low_hp_button:hover:not(:disabled) {
+    border-color: var(--wxm-focus, #4daafc);
+    background: var(--wxm-tint, #26394b);
+}
+.WG_command_bar > :focus-visible,
+:is(.room-commands, .item-commands) > .WG_low_hp_button:focus-visible {
+    outline: 1px solid var(--wxm-focus, #4daafc);
+    outline-offset: 1px;
+}
+.WG_low_hp_button:disabled {
+    opacity: .65;
+    cursor: wait;
+}
 .WG_message_boundary_resizer {
     position: absolute;
     top: -5px;

@@ -4,8 +4,132 @@
 
   global.WSMudPlugin.registerFeature("layout-controls", function install(context) {
     const { WG, G, UI, legacy, messageAppend } = context;
+    const recoveryAction = ".room-commands > [cmd='liaoshang'], .item-commands > [cmd='liaoshang']";
+    let forceRequest = null;
+    let recoveryObserver;
+
+    function finishForceRequest(message) {
+      if (!forceRequest) return;
+      clearTimeout(forceRequest.timer);
+      WG.remove_hook(forceRequest.hook);
+      forceRequest = null;
+      $(".WG_low_hp_button").prop("disabled", false);
+      if (message) messageAppend(message);
+    }
+
+    function resetForce() {
+      if (forceRequest) return;
+      if (G.id == null || !G.connected) {
+        messageAppend("请先连接游戏，再使用残血。");
+        return;
+      }
+      if (G.in_fight) {
+        messageAppend("请在战斗结束后使用残血。");
+        return;
+      }
+      const role = String(G.id);
+      const ownSkills = data => data.dialog === "skills" &&
+        !data.master && !data.follower && data.from == null;
+      const request = { skill: null, hook: null, timer: null };
+      forceRequest = request;
+      $(".WG_low_hp_button").prop("disabled", true);
+      request.hook = WG.add_hook(["dialog", "login"], function (data) {
+        if (data.type === "login" || String(G.id) !== role || !G.connected) {
+          finishForceRequest();
+          return;
+        }
+        if (!ownSkills(data)) return;
+        if (request.skill) {
+          if (data.id === "force" && data.enable === request.skill) finishForceRequest();
+          return;
+        }
+        if (!Array.isArray(data.items)) return;
+        const skill = data.items.find(item => item?.id === "force")?.enable_skill;
+        if (typeof skill !== "string" || skill === "none" || !/^[a-z0-9_-]+$/i.test(skill)) {
+          finishForceRequest("当前未读到已装备的内功，没有执行残血。");
+          return;
+        }
+        if (G.in_fight) {
+          finishForceRequest("请在战斗结束后使用残血。");
+          return;
+        }
+        request.skill = skill;
+        clearTimeout(request.timer);
+        request.timer = setTimeout(() => finishForceRequest("未确认内功已装回，请查看技能页。"), 5000);
+        WG.Send(["enable force none", "enable force " + skill]).catch(() => {
+          if (forceRequest === request) finishForceRequest("发送失败，请查看技能页确认内功状态。");
+        });
+      });
+      request.timer = setTimeout(() => finishForceRequest("未收到当前技能列表，没有执行残血。"), 5000);
+      WG.suppressNextResponse(
+        data => forceRequest === request && ownSkills(data) && Array.isArray(data.items),
+        5000,
+      );
+      WG.Send("cha").catch(() => {
+        if (forceRequest === request) finishForceRequest("无法读取技能列表，没有执行残血。");
+      });
+    }
+
+    function addRecoveryButton(heal) {
+      const row = heal.parentElement;
+      if (!row.querySelector(":scope > [cmd='dazuo']") || row.querySelector(":scope > .WG_low_hp_button")) return;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "WG_low_hp_button";
+      button.textContent = "残血";
+      button.title = "卸下当前内功，再装回同一门内功";
+      button.disabled = Boolean(forceRequest);
+      button.addEventListener("click", function () {
+        button.blur();
+        resetForce();
+      });
+      heal.after(button);
+    }
+
+    function scanRecoveryActions(root) {
+      if (root.matches(recoveryAction)) addRecoveryButton(root);
+      root.querySelectorAll(recoveryAction).forEach(addRecoveryButton);
+    }
 
     Object.assign(WG, {
+      initCommandBar: function () {
+        const log = document.querySelector(".container .content-message");
+        if (!log) return;
+        let bar = document.querySelector(".container .WG_command_bar");
+        if (!bar) {
+          bar = $('<form class="WG_command_bar"><label for="WG_command_input">指令</label><input id="WG_command_input" class="WG_command_input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="输入游戏指令"><button type="submit">发送</button></form>')[0];
+          const input = bar.querySelector("input");
+          bar.addEventListener("submit", function (event) {
+            event.preventDefault();
+            const command = input.value.trim();
+            if (!command) return;
+            SendCommand(command);
+            input.value = "";
+            document.activeElement?.blur();
+          });
+          input.addEventListener("keydown", function (event) {
+            if (event.key === "Escape" && !event.isComposing) input.blur();
+          });
+        }
+        if (log.nextElementSibling !== bar) log.after(bar);
+      },
+      initManualControls: function () {
+        WG.initCommandBar();
+        scanRecoveryActions(document.documentElement);
+        if (recoveryObserver) return;
+        recoveryObserver = new MutationObserver(records => {
+          for (const record of records) {
+            if (record.target.nodeType === Node.ELEMENT_NODE &&
+                record.target.matches(".room-commands, .item-commands")) {
+              scanRecoveryActions(record.target);
+            }
+            for (const node of record.addedNodes) {
+              if (node.nodeType === Node.ELEMENT_NODE) scanRecoveryActions(node);
+            }
+          }
+        });
+        recoveryObserver.observe(document.body, { childList: true, subtree: true });
+      },
       showhidebtn: function () {
         if ($(".WG_button").css("display") === "none") {
           window.localStorage.setItem("closeBtn", "false");
@@ -273,6 +397,7 @@
         if (!roomPanel.parent().is(middleSplit)) roomPanel.appendTo(middleSplit);
         if (!messagePanel.parent().is(middleSplit))
           messagePanel.appendTo(middleSplit);
+        WG.initCommandBar();
         shell.children(".WG_chat_drawer_bar").remove();
         var controls = middleSplit
           .children(".WG_info_panel_controls")

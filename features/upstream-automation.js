@@ -246,7 +246,7 @@
                     if (auto_relogin == "开") {
                         setTimeout(() => {
                             console.log(new Date());
-                            KEY.do_command("score");
+                            gameMenu.do_command("score");
                         }, 10000);
                     }
                 }
@@ -897,413 +897,15 @@
     var color_select = "normal";
     //死亡提示
     var die_str = "菜";
-    //快捷键功能
-    var exit1 = undefined;
-    var exit2 = undefined;
-    var exit3 = undefined;
-    var KEY = {
-        keys: [],
-        roomItemSelectIndex: -1,
-        init: function () {
-            //添加快捷键说明
-            $("span[command=stopstate] span:eq(0)").html("S");
-            $("span[command=showcombat] span:eq(0)").html("A");
-            $("span[command=showtool] span:eq(0)").html("C");
-            $("span[command=pack] span:eq(0)").html("B");
-            $("span[command=tasks] span:eq(0)").html("L");
-            $("span[command=score] span:eq(0)").html("O");
-            $("span[command=jh] span:eq(0)").html("J");
-            $("span[command=skills] span:eq(0)").html("K");
-            $("span[command=message] span:eq(0)").html("U");
-            $("span[command=shop] span:eq(0)").html("P");
-            $("span[command=stats] span:eq(0)").html("I");
-            $("span[command=setting] span:eq(0)").html(",");
-
-            $(document).on("keydown", this.e);
-            this.add(27, function () {
-                KEY.dialog_close();
-            });
-            this.add(192, function () {
-                $(".map-icon").click();
-            });
-            this.add(32, function () {
-                KEY.dialog_confirm();
-            });
-            this.add(83, function () {
-                KEY.do_command("stopstate");
-            });
-            this.add(13, function () {
-                KEY.do_command("showchat");
-            });
-            this.add(65, function () {
-                KEY.do_command("showcombat");
-            });
-            this.add(67, function () {
-                KEY.do_command("showtool");
-            });
-            this.add(66, function () {
-                KEY.do_command("pack");
-            });
-            this.add(76, function () {
-                KEY.do_command("tasks");
-            });
-            this.add(79, function () {
-                KEY.do_command("score");
-            });
-            this.add(74, function () {
-                KEY.do_command("jh");
-            });
-            this.add(75, function () {
-                KEY.do_command("skills");
-            });
-            this.add(73, function () {
-                KEY.do_command("stats");
-            });
-            this.add(85, function () {
-                KEY.do_command("message");
-            });
-            this.add(80, function () {
-                KEY.do_command("shop");
-            });
-            this.add(188, function () {
-                KEY.do_command("setting");
-            });
-            this.add(81, function () {
-                inzdy_btn ? WG.zdybtnfunc(0) : WG.sm_button();
-            });
-            this.add(87, function () {
-                inzdy_btn ? WG.zdybtnfunc(1) : WG.go_yamen_task();
-            });
-            this.add(69, function () {
-                inzdy_btn ? WG.zdybtnfunc(2) : WG.kill_all();
-            });
-            this.add(82, function () {
-                inzdy_btn ? WG.zdybtnfunc(3) : WG.get_all();
-            });
-            this.add(84, function () {
-                inzdy_btn ? WG.zdybtnfunc(4) : WG.sell_all();
-            });
-            this.add(89, function () {
-                inzdy_btn ? WG.zdybtnfunc(5) : WG.zdwk();
-            });
-            this.add(9, function () {
-                KEY.onRoomItemSelect();
-                return false;
-            });
-            //方向
-            this.add(102, function () {
-                // NumPad 6 等同于→
-                exit1 = G.exits.get("east");
-                exit2 = G.exits.get("eastup");
-                exit3 = G.exits.get("eastdown");
-                if (exit1) {
-                    WG.Send("go east")
-                } else if (exit2) {
-                    {
-                        WG.Send("go eastup")
-                    }
-                } else if (exit3) {
-                    {
-                        WG.Send("go eastdown")
-                    }
-                }
-                KEY.onChangeRoom();
-            });
-            this.add(39, function () {
-                exit1 = G.exits.get("east");
-                exit2 = G.exits.get("eastup");
-                exit3 = G.exits.get("eastdown");
-                if (exit1) {
-                    WG.Send("go east")
-                } else if (exit2) {
-                    {
-                        WG.Send("go eastup")
-                    }
-                } else if (exit3) {
-                    {
-                        WG.Send("go eastdown")
-                    }
-                }
-                KEY.onChangeRoom();
-            });
-            this.add(100, function () {
-                exit1 = G.exits.get("west");
-                exit2 = G.exits.get("westup");
-                exit3 = G.exits.get("westdown");
-                if (exit1) {
-                    WG.Send("go west")
-                } else if (exit2) {
-                    {
-                        WG.Send("go westup")
-                    }
-                } else if (exit3) {
-                    {
-                        WG.Send("go westdown")
-                    }
-                }
-                KEY.onChangeRoom();
-            });
-            this.add(37, function () {
-                exit1 = G.exits.get("west");
-                exit2 = G.exits.get("westup");
-                exit3 = G.exits.get("westdown");
-                if (exit1) {
-                    WG.Send("go west")
-                } else if (exit2) {
-                    {
-                        WG.Send("go westup")
-                    }
-                } else if (exit3) {
-                    {
-                        WG.Send("go westdown")
-                    }
-                }
-                KEY.onChangeRoom();
-            });
-            this.add(98, function () {
-                // NumPad 2 等同于↓
-                exit1 = G.exits.get("south");
-                exit2 = G.exits.get("southup");
-                exit3 = G.exits.get("southdown");
-                if (exit1) {
-                    WG.Send("go south")
-                } else if (exit2) {
-                    {
-                        WG.Send("go southup")
-                    }
-                } else if (exit3) {
-                    {
-                        WG.Send("go southdown")
-                    }
-                }
-                KEY.onChangeRoom();
-            });
-            this.add(40, function () {
-                // Down Arrow↓
-                exit1 = G.exits.get("south");
-                exit2 = G.exits.get("southup");
-                exit3 = G.exits.get("southdown");
-                if (exit1) {
-                    WG.Send("go south")
-                } else if (exit2) {
-                    {
-                        WG.Send("go southup")
-                    }
-                } else if (exit3) {
-                    {
-                        WG.Send("go southdown")
-                    }
-                }
-                KEY.onChangeRoom();
-            });
-            this.add(101, function () {
-                // NumPad 3 控制down,按住alt时为up
-                WG.Send("go down");
-            });
-            this.add(101 + 512, function () {
-                // NumPad 3 控制down,按住alt时为up
-                WG.Send("go up");
-            });
-            this.add(104, function () {
-                exit1 = G.exits.get("north");
-                exit2 = G.exits.get("northup");
-                exit3 = G.exits.get("northdown");
-                if (exit1) {
-                    WG.Send("go north")
-                } else if (exit2) {
-                    {
-                        WG.Send("go northup")
-                    }
-                } else if (exit3) {
-                    {
-                        WG.Send("go northdown")
-                    }
-                }
-                KEY.onChangeRoom();
-            });
-            this.add(38, function () {
-                exit1 = G.exits.get("north");
-                exit2 = G.exits.get("northup");
-                exit3 = G.exits.get("northdown");
-                if (exit1) {
-                    WG.Send("go north")
-                } else if (exit2) {
-                    {
-                        WG.Send("go northup")
-                    }
-                } else if (exit3) {
-                    {
-                        WG.Send("go northdown")
-                    }
-                }
-                KEY.onChangeRoom();
-            });
-            this.add(99, function () {
-                WG.Send("go southeast");
-                KEY.onChangeRoom();
-            });
-            this.add(97, function () {
-                WG.Send("go southwest");
-                KEY.onChangeRoom();
-            });
-            this.add(105, function () {
-                WG.Send("go northeast");
-                KEY.onChangeRoom();
-            });
-            this.add(103, function () {
-                WG.Send("go northwest");
-                KEY.onChangeRoom();
-            });
-
-            this.add(49, function () {
-                KEY.combat_commands(0);
-            });
-            this.add(50, function () {
-                KEY.combat_commands(1);
-            });
-            this.add(51, function () {
-                KEY.combat_commands(2);
-            });
-            this.add(52, function () {
-                KEY.combat_commands(3);
-            });
-            this.add(53, function () {
-                KEY.combat_commands(4);
-            });
-            this.add(54, function () {
-                KEY.combat_commands(5);
-            });
-            this.add(55, function () {//7
-                KEY.combat_commands(6);
-            });
-            this.add(56, function () {//8
-                KEY.combat_commands(7);
-            });
-            this.add(57, function () {//9
-                KEY.combat_commands(8);
-            });
-            this.add(48, function () {//0
-                KEY.combat_commands(9);
-            });
-            this.add(45, function () {//-
-                KEY.combat_commands(10);
-            });
-            this.add(61, function () {//=
-                KEY.combat_commands(11);
-            });
-
-            //alt
-            this.add(49 + 512, function () {
-                KEY.onRoomItemAction(0);
-            });
-            this.add(50 + 512, function () {
-                KEY.onRoomItemAction(1);
-            });
-            this.add(51 + 512, function () {
-                KEY.onRoomItemAction(2);
-            });
-            this.add(52 + 512, function () {
-                KEY.onRoomItemAction(3);
-            });
-            this.add(53 + 512, function () {
-                KEY.onRoomItemAction(4);
-            });
-            this.add(54 + 512, function () {
-                KEY.onRoomItemAction(5);
-            });
-            //ctrl
-            this.add(49 + 1024, function () {
-                KEY.room_commands(0);
-            });
-            this.add(50 + 1024, function () {
-                KEY.room_commands(1);
-            });
-            this.add(51 + 1024, function () {
-                KEY.room_commands(2);
-            });
-            this.add(52 + 1024, function () {
-                KEY.room_commands(3);
-            });
-            this.add(53 + 1024, function () {
-                KEY.room_commands(4);
-            });
-            this.add(54 + 1024, function () {
-                KEY.room_commands(5);
-            });
-        },
-        add: function (k, c) {
-            var tmp = {
-                key: k,
-                callback: c,
-            };
-            this.keys.push(tmp);
-        },
-        e: function (event) {
-            if ($(".channel-box").is(":visible")) {
-                KEY.chatModeKeyEvent(event);
-                return;
-            }
-            if ($(".dialog-confirm").is(":visible") &&
-                ((event.keyCode >= 48 && event.keyCode <= 57) || (event.keyCode >= 96 && event.keyCode <= 105)))
-                return;
-            if ($('input').is(':focus') || $('textarea').is(':focus')) {
-                return;
-            }
-            var kk = (event.ctrlKey || event.metaKey ? 1024 : 0) + (event.altKey ? 512 : 0) + event.keyCode;
-            for (var k of KEY.keys) {
-                if (k.key == kk)
-                    return k.callback();
-            }
-        },
-        isallow: true,
+    // Existing automation can still activate the same game menu buttons.
+    var gameMenu = {
         dialog_close: function () {
             $(".dialog-close").click();
-        },
-        dialog_confirm: function () {
-            if ($(".dialog-confirm").attr("style").indexOf("block") >= 0) {
-                if (this.isallow) {
-                    this.isallow = false
-                    $(".dialog-btn.btn-ok").click();
-                    setTimeout(() => {
-                        this.isallow = true;
-                    }, 500);
-                }
-            }
         },
         do_command: function (name) {
             $("span[command=" + name + "]").click();
         },
-        room_commands: function (index) {
-            $("div.combat-panel div.room-commands span:eq(" + index + ")").click();
-        },
-        combat_commands: function (index) {
-            $("div.combat-panel div.combat-commands span.pfm-item:eq(" + index + ")").click();
-        },
-        chatModeKeyEvent: function (event) {
-            if (event.keyCode == 27) {
-                KEY.dialog_close();
-            } else if (event.keyCode == 13) {
-                if ($(".sender-box").val().length) $(".sender-btn").click();
-                else KEY.dialog_close();
-            }
-        },
-        onChangeRoom: function () {
-            KEY.roomItemSelectIndex = -1;
-        },
-        onRoomItemSelect: function () {
-            if (KEY.roomItemSelectIndex != -1) {
-                $(".room_items div.room-item:eq(" + KEY.roomItemSelectIndex + ")").css("background", "#000");
-            }
-            KEY.roomItemSelectIndex = (KEY.roomItemSelectIndex + 1) % $(".room_items div.room-item").length;
-            var curItem = $(".room_items div.room-item:eq(" + KEY.roomItemSelectIndex + ")");
-            curItem.css("background", "#444");
-            curItem.click();
-        },
-        onRoomItemAction: function (index) {
-            //NPC下方按键
-            $(".room_items .item-commands span:eq(" + index + ")").click();
-        },
-    }
+    };
 
     function textBecomeImg(text, fontsize, fontcolor) {
         var canvas = document.createElement('canvas');
@@ -1615,6 +1217,7 @@
             head.appendChild(link);
             WG.initSideDashboard();
             WG.initChatDrawer();
+            WG.initManualControls();
             WG.initSideRailResizers();
             WG.initPluginSettings();
             WG.initFloatingToggleDrag();
@@ -1638,7 +1241,7 @@
                 document.title = role + "-MUD游戏-武神传说";
                 WG.ensureNativeControlsVisible();
                 L.msg(`欢迎使用 ${welcome} 版本号${GM_info.script.version}`);
-                KEY.do_command("showtool");
+                gameMenu.do_command("showtool");
                 setTimeout(() => {
                     //bind settingbox
                     var rolep = role;
@@ -1692,7 +1295,7 @@
                     }
                     messageAppend(logintext);
                 }, 500);
-                KEY.do_command("showcombat");
+                gameMenu.do_command("showcombat");
                 //执行记忆面板
                 WG.setFloatingPanelOpen(localStorage.getItem("closeBorad") === "false");
                 WG.runLoginhml();
@@ -2456,7 +2059,7 @@
             }
 
             if (task.length == 0) {
-                KEY.do_command("tasks");
+                gameMenu.do_command("tasks");
                 window.setTimeout(WG.check_yamen_task, 1000);
                 return;
             }
@@ -2464,13 +2067,13 @@
                 zb_npc = task.match("犯：([^%]+)，据")[1];
                 zb_place = task.match("在([^%]+)出")[1];
                 messageAppend("追捕任务：" + zb_npc + "   地点：" + zb_place);
-                KEY.do_command("score");
+                gameMenu.do_command("score");
                 WG.go(zb_place);
                 window.setTimeout(WG.check_zb_npc, 1000);
             } catch (error) {
                 messageAppend("查找衙门追捕失败");
                 if (WG.yamen_err_no < 4) {
-                    KEY.do_command("tasks");
+                    gameMenu.do_command("tasks");
                     window.setTimeout(WG.check_yamen_task, 1000);
                     WG.yamen_err_no = WG.yamen_err_no + 1;
                 } else {
@@ -2656,7 +2259,7 @@
             messageAppend("<hio>背包排序</hio>开始");
             if (WG.at("扬州城-钱庄")) {
                 WG.Send("pack");
-                KEY.dialog_close();
+                gameMenu.dialog_close();
                 //WG.Send("store");
             } else {
                 WG.go("扬州城-钱庄");
@@ -5422,8 +5025,8 @@
                     WG.gpSkill_hook = undefined;
                 }
             });
-            KEY.do_command("skills");
-            KEY.do_command("skills");
+            gameMenu.do_command("skills");
+            gameMenu.do_command("skills");
             WG.Send("cha");
         },
         make_config: async function () {
@@ -5470,7 +5073,7 @@
         setting: function (renderOnly) {
             if (renderOnly !== true) {
                 if (!unsafeWindow.Dialog || !unsafeWindow.Dialog.isShow || unsafeWindow.Dialog.curItem !== "setting") {
-                    KEY.do_command("setting");
+                    gameMenu.do_command("setting");
                 }
                 $('.footer-item[for="script"]').first().trigger('click');
                 return;
@@ -6145,8 +5748,8 @@
                     WG.gpSkill_hook = undefined;
                 }
             });
-            KEY.do_command("skills");
-            KEY.do_command("skills");
+            gameMenu.do_command("skills");
+            gameMenu.do_command("skills");
             WG.Send("cha");
         },
         hooks: [],
@@ -6962,7 +6565,7 @@
         },
         daily: async function (idx = 0, n, cmds) {
             cmds = T.recmd(idx, cmds);
-            KEY.do_command("tasks");
+            gameMenu.do_command("tasks");
             messageAppend("执行请安.", 1);
             await WG.oneKeyQA();
             WG.oneKeyDaily();
@@ -9243,7 +8846,6 @@
             }
         });
 
-        KEY.init();
         WG.init();
         GI.init();
         unsafeWindow.WGRunNativeExtensionAction = WG.runNativeExtensionAction;
